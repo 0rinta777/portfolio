@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "orintajuodgudyte-portfolio",
     "public": "dist",
     "ignore": [
       "firebase.json",
