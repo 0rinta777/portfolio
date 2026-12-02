@@ -3,76 +3,12 @@ import { ref, computed, onMounted, onUnmounted, watchEffect } from 'vue'
 import { useCarousel } from '@/composables/useCarousel.js'
 import { useScrollReveal } from '@/composables/useScrollReveal.js'
 
-const projects = [
-  {
-    title: 'International Day 2025',
-    description: 'Event posters and promotional materials.',
-    cover: '/assets/intdaycover.png',
-    type: 'gallery',
-    images: [
-      '/assets/intday/intdayA4.jpg',
-      '/assets/intday/intdayTV.jpg',
-    ],
-  },
-  {
-    title: 'Photography',
-    description: 'A selection of personal photography work.',
-    cover: '/assets/photographycover.jpg',
-    type: 'gallery',
-    images: [
-      '/assets/photography/church.jpg',
-      '/assets/photography/countryside.jpg',
-      '/assets/photography/couple.jpg',
-      '/assets/photography/cph1.jpg',
-      '/assets/photography/cph2.jpg',
-      '/assets/photography/cph3.jpg',
-      '/assets/photography/cph4.jpg',
-      '/assets/photography/ferriswheel.jpg',
-      '/assets/photography/fog.jpg',
-      '/assets/photography/forest.jpg',
-      '/assets/photography/kirkilai.jpg',
-      '/assets/photography/lamp.jpg',
-      '/assets/photography/mill.jpg',
-      '/assets/photography/nature.jpg',
-      '/assets/photography/portait1.jpg',
-      '/assets/photography/portrait.jpg',
-      '/assets/photography/portrait2.jpg',
-      '/assets/photography/portrait3.jpg',
-      '/assets/photography/ship.jpg',
-      '/assets/photography/snow.jpg',
-      '/assets/photography/table.jpg',
-    ],
-  },
-  {
-    title: 'BP',
-    description: 'Print collateral and visual identity.',
-    cover: '/assets/bpcover.png',
-    type: 'gallery',
-    images: [
-      '/assets/bp/bpleaflet1.png',
-      '/assets/bp/bpleaflet2.png',
-      '/assets/bp/cover.png',
-    ],
-  },
-  {
-    title: 'AJC',
-    description: 'Brand identity and print design.',
-    cover: '/assets/ajccover.png',
-    type: 'gallery',
-    images: [
-      '/assets/ajc/AJCleaflet1.jpg',
-      '/assets/ajc/AJCleaflet2.jpg',
-      '/assets/ajc/AJCposter.jpg',
-    ],
-  },
-  {
-    title: 'Brochure',
-    description: 'Interactive digital brochure.',
-    cover: '/assets/brochurecover.jpg',
-    type: 'link',
-    url: 'https://heyzine.com/flip-book/68cfafdf50.html',
-  },
-]
+const props = defineProps({
+  sectionId: { type: String, required: true },
+  projects:  { type: Array,  required: true },
+})
+
+const projects = props.projects
 
 const { extended, trackIdx, current, isHovered, animated, next, prev, goTo, onTransitionEnd } =
   useCarousel(projects)
@@ -147,8 +83,8 @@ onUnmounted(() => {
 <template>
   <section
     ref="el"
-    id="works"
-    class="min-h-screen flex flex-col relative -mt-16"
+    :id="sectionId"
+    class="scroll-mt-[88px] min-h-screen flex flex-col relative -mt-16"
   >
     <div class="flex-1 flex flex-col justify-start px-4 md:px-[122px] pt-0 pb-10">
 
@@ -156,14 +92,14 @@ onUnmounted(() => {
         class="works-title font-bold text-left md:text-right mb-0 leading-tight text-black dark:text-white"
         :style="revealStyle(0)"
       >
-        some of my <span class="text-[#ea2490]">work</span>
+        <slot />
       </h2>
 
       <!-- Carousel -->
       <div
         ref="containerRef"
-        class="relative overflow-hidden"
-        :style="{ ...revealStyle(80), marginTop: '88px' }"
+        class="relative overflow-hidden pt-8 md:pt-10"
+        :style="revealStyle(80)"
         @mouseenter="isHovered = true"
         @mouseleave="isHovered = false"
       >
@@ -183,20 +119,32 @@ onUnmounted(() => {
             :style="{ width: cardWidth + 'px' }"
           >
             <div
-              class="rounded-2xl overflow-hidden border transition-all duration-500 h-full cursor-pointer group"
-              :class="isCenterCard(i)
-                ? 'border-[#ea2490]/40 shadow-[0_8px_40px_rgba(234,36,144,0.18)] bg-[#f8f8f8] dark:bg-[#111111]'
-                : 'border-black/10 dark:border-white/10 bg-[#f8f8f8] dark:bg-[#111111]'"
+              class="rounded-2xl overflow-hidden border transition-all duration-500 h-full group"
+              :class="[
+                isCenterCard(i)
+                  ? 'border-[#ea2490]/40 shadow-[0_8px_40px_rgba(234,36,144,0.18)] bg-[#f8f8f8] dark:bg-[#111111]'
+                  : 'border-black/10 dark:border-white/10 bg-[#f8f8f8] dark:bg-[#111111]',
+                project.type !== 'none' ? 'cursor-pointer' : '',
+              ]"
               :style="cardStyle(i)"
               @click="handleCardClick(project)"
             >
-              <div class="overflow-hidden">
+              <div v-if="project.cover" class="overflow-hidden">
                 <img
                   :src="project.cover"
                   :alt="project.title"
                   class="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-110"
                   draggable="false"
                 >
+              </div>
+              <!-- Placeholder when a project has no cover image yet -->
+              <div
+                v-else
+                class="w-full aspect-video flex items-center justify-center bg-black dark:bg-[#1a1a1a]"
+              >
+                <span class="text-[#ea2490] text-3xl md:text-4xl font-bold tracking-wide lowercase">
+                  {{ project.title }}
+                </span>
               </div>
               <div class="p-6">
                 <h3 class="text-lg font-bold mb-2 text-black dark:text-white">
@@ -212,7 +160,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Controls -->
-      <div class="flex items-center justify-center gap-6 mt-10 pt-10">
+      <div class="flex items-center justify-center gap-6 pt-6">
         <button
           @click="prev"
           class="w-12 h-12 md:w-10 md:h-10 rounded-full border border-black/15 dark:border-white/15 flex items-center justify-center

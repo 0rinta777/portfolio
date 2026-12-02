@@ -33,6 +33,11 @@ const { el, isVisible } = useScrollReveal()
            class="contact-line font-light no-underline text-black dark:text-white hover:text-[#ea2490] transition-colors duration-200">
           linkedin.com/in/orinta-juodgudyte
         </a>
+        <a href="https://github.com/0rinta777"
+           target="_blank" rel="noopener"
+           class="contact-line font-light no-underline text-[#ea2490]">
+          github.com/0rinta777
+        </a>
       </div>
 
       <!-- QR code: desktop only (absolute bottom-right) -->

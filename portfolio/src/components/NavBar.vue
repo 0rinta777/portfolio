@@ -1,12 +1,11 @@
 <script setup>
 import { ref } from 'vue'
-import { useDarkMode } from '@/composables/useDarkMode.js'
-const { isDark, toggleDark } = useDarkMode()
 
 const links = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Works', href: '#works' },
+  { label: 'Development', href: '#development' },
+  { label: 'Design', href: '#design' },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -42,42 +41,10 @@ function closeMenu() {
       >
         {{ link.label }}
       </a>
-
-      <button
-        @click="toggleDark"
-        :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-        class="flex items-center justify-center min-w-[44px] min-h-[44px] flex-shrink-0 cursor-pointer"
-      >
-        <span
-          class="w-[52px] h-[28px] rounded-full relative border border-[#ea2490] transition-colors duration-300 flex-shrink-0 block"
-          :class="isDark ? 'bg-[#1a1a1a]' : 'bg-[#f0f0f0]'"
-        >
-          <span
-            class="absolute top-[3px] w-[20px] h-[20px] rounded-full bg-[#ea2490] transition-transform duration-300"
-            :class="isDark ? 'translate-x-[1px]' : '-translate-x-[21px]'"
-          ></span>
-        </span>
-      </button>
     </div>
 
-    <!-- Mobile: toggle + hamburger -->
-    <div class="flex md:hidden items-center gap-3">
-      <button
-        @click="toggleDark"
-        :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-        class="flex items-center justify-center min-w-[44px] min-h-[44px] flex-shrink-0 cursor-pointer"
-      >
-        <span
-          class="w-[44px] h-[24px] rounded-full relative border border-[#ea2490] transition-colors duration-300 block"
-          :class="isDark ? 'bg-[#1a1a1a]' : 'bg-[#f0f0f0]'"
-        >
-          <span
-            class="absolute top-[2px] w-[18px] h-[18px] rounded-full bg-[#ea2490] transition-transform duration-300"
-            :class="isDark ? 'translate-x-[2px]' : '-translate-x-[18px]'"
-          ></span>
-        </span>
-      </button>
-
+    <!-- Mobile: hamburger -->
+    <div class="flex md:hidden items-center">
       <button
         @click="toggleMenu"
         :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
